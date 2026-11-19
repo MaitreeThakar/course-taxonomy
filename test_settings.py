@@ -32,6 +32,7 @@ INSTALLED_APPS = (
     'django.contrib.contenttypes',
     'django.contrib.messages',
     'django.contrib.sessions',
+    'rest_framework',
     'course_taxonomy',
 )
 
@@ -39,14 +40,13 @@ LOCALE_PATHS = [
     root('course_taxonomy', 'conf', 'locale'),
 ]
 
-ROOT_URLCONF = 'course_taxonomy.urls'
-
+ROOT_URLCONF = 'course_taxonomy.api.urls'
 SECRET_KEY = 'insecure-secret-key'
 
 MIDDLEWARE = (
+    'django.contrib.sessions.middleware.SessionMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
-    'django.contrib.sessions.middleware.SessionMiddleware',
 )
 
 TEMPLATES = [{

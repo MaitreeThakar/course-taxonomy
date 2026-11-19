@@ -5,3 +5,7 @@ Django             # Web application framework
 django-model-utils        # Provides TimeStampedModel abstract base class
 
 openedx-atlas
+
+djangorestframework       # REST API framework
+edx-drf-extensions        # JWT and session authentication classes used by the API
+edx-opaque-keys[django]   # Course keys and CourseKeyField

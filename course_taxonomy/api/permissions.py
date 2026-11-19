@@ -6,6 +6,16 @@ from opaque_keys.edx.keys import CourseKey
 from rest_framework.permissions import SAFE_METHODS, BasePermission
 
 
+def _has_studio_write_access(user, course_key):
+    """
+    Ask the Open edX platform whether the user can edit the course in Studio.
+    """
+    # Imported here so this module can load outside the platform (for example in tests).
+    from common.djangoapps.student.auth import has_studio_write_access  # pylint: disable=import-outside-toplevel
+
+    return has_studio_write_access(user, course_key)
+
+
 class CanEditCourseTaxonomy(BasePermission):
     """
     Anyone logged in can read. Only admins and people with Studio write
@@ -28,7 +38,4 @@ class CanEditCourseTaxonomy(BasePermission):
         except InvalidKeyError:
             return False
 
-        # Imported here so this module can load before the platform's apps are ready.
-        from common.djangoapps.student.auth import has_studio_write_access  # pylint: disable=import-outside-toplevel
-
-        return has_studio_write_access(user, course_key)
+        return _has_studio_write_access(user, course_key)
