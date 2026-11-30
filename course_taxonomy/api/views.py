@@ -91,7 +91,7 @@ class CourseTaxonomyView(TaxonomyAPIMixin, APIView):
         Return the taxonomy of the course.
         """
         course_key = self._parse_course_key(course_id)
-        taxonomy = get_object_or_404(CourseTaxonomy, course_id=course_key)
+        taxonomy = get_object_or_404(CourseTaxonomy, course__id=course_key)
         return Response(CourseTaxonomySerializer(taxonomy).data)
 
     def put(self, request, course_id):
@@ -99,7 +99,7 @@ class CourseTaxonomyView(TaxonomyAPIMixin, APIView):
         Set the taxonomy of the course, creating it if the course has none yet.
         """
         course_key = self._parse_course_key(course_id)
-        taxonomy = CourseTaxonomy.objects.filter(course_id=course_key).first()
+        taxonomy = CourseTaxonomy.objects.filter(course__id=course_key).first()
 
         data = request.data.copy()
         data['course_id'] = str(course_key)

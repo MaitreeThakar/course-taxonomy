@@ -4,9 +4,8 @@ Database models for course_taxonomy.
 
 from django.db import models
 from django.core.exceptions import ValidationError
-from opaque_keys.edx.django.models import CourseKeyField
 from model_utils.models import TimeStampedModel
-
+from openedx.core.djangoapps.content.course_overviews.models import CourseOverview
 
 class Domain(TimeStampedModel):
     """
@@ -87,7 +86,10 @@ class CourseTaxonomy(TimeStampedModel):
     .. no_pii: This model contains no personally identifiable information.
     """
 
-    course_id = CourseKeyField(max_length=255, unique=True, db_index=True)
+    course = models.OneToOneField(
+        CourseOverview,
+        on_delete=models.CASCADE,
+        related_name='taxonomy',)   
     domain = models.ForeignKey(
         Domain,
         on_delete=models.PROTECT,

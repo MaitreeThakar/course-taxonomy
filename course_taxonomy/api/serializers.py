@@ -6,7 +6,7 @@ from opaque_keys.edx.keys import CourseKey
 from rest_framework import serializers
 
 from course_taxonomy.models import Category, CourseTaxonomy, Domain, SubCategory
-
+from openedx.core.djangoapps.content.course_overviews.models import CourseOverview
 
 class DomainSerializer(serializers.ModelSerializer):
     """
@@ -39,10 +39,6 @@ class SubCategorySerializer(serializers.ModelSerializer):
 
 
 class CourseTaxonomySerializer(serializers.ModelSerializer):
-    """
-    Serializer for the taxonomy chosen for one course.
-    """
-
     course_id = serializers.CharField()
 
     class Meta:
@@ -50,15 +46,12 @@ class CourseTaxonomySerializer(serializers.ModelSerializer):
         fields = ('course_id', 'domain', 'category', 'sub_category')
 
     def validate_course_id(self, value):
-        """
-        Make sure the course id is valid and not already assigned.
-        """
         try:
             course_key = CourseKey.from_string(value)
         except InvalidKeyError as exc:
             raise serializers.ValidationError('Invalid course id.') from exc
 
-        queryset = CourseTaxonomy.objects.filter(course_id=course_key)
+        queryset = CourseTaxonomy.objects.filter(course__id=course_key)
 
         if self.instance:
             queryset = queryset.exclude(pk=self.instance.pk)
@@ -68,19 +61,45 @@ class CourseTaxonomySerializer(serializers.ModelSerializer):
                 'This course already has a taxonomy assignment.'
             )
 
-        return course_key
+        try:
+            return CourseOverview.objects.get(id=course_key)
+        except CourseOverview.DoesNotExist as exc:
+            raise serializers.ValidationError(
+                'Course does not exist.'
+            ) from exc
 
     def validate(self, attrs):
-        """
-        Make sure the category belongs to the domain, and the sub category
-        belongs to the category.
-        """
         domain = attrs.get('domain', getattr(self.instance, 'domain', None))
         category = attrs.get('category', getattr(self.instance, 'category', None))
-        sub_category = attrs.get('sub_category', getattr(self.instance, 'sub_category', None))
+        sub_category = attrs.get(
+            'sub_category',
+            getattr(self.instance, 'sub_category', None),
+        )
 
         if category.domain_id != domain.id:
-            raise serializers.ValidationError('The selected category does not belong to the selected domain.')
+            raise serializers.ValidationError(
+                'The selected category does not belong to the selected domain.'
+            )
+
         if sub_category.category_id != category.id:
-            raise serializers.ValidationError('The selected sub category does not belong to the selected category.')
+            raise serializers.ValidationError(
+                'The selected sub category does not belong to the selected category.'
+            )
+
         return attrs
+
+    def create(self, validated_data):
+        course = validated_data.pop('course_id')
+        return CourseTaxonomy.objects.create(course=course, **validated_data)
+
+    def update(self, instance, validated_data):
+        course = validated_data.pop('course_id', None)
+
+        if course is not None:
+            instance.course = course
+
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+
+        instance.save()
+        return instance

@@ -39,6 +39,6 @@ class CourseTaxonomyAdmin(admin.ModelAdmin):
     """
     Admin configuration for CourseTaxonomy.
     """
-    list_display = ('course_id', 'domain', 'category', 'sub_category', 'modified')
+    list_display = ('course', 'domain', 'category', 'sub_category', 'modified')
     list_filter = ('domain', 'category')
     search_fields = ('course_id',)
