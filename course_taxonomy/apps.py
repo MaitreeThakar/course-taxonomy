@@ -28,3 +28,13 @@ class CourseTaxonomyConfig(AppConfig):
             },
         },
     }
+
+    def ready(self):
+        from django.conf import settings
+
+        if settings.ROOT_URLCONF != 'cms.urls':
+            return
+
+        from .patches import apply
+
+        apply()
