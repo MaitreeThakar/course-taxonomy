@@ -1,6 +1,3 @@
-
-
-
 import functools
 import json
 import logging
@@ -20,7 +17,7 @@ def apply():
 
     @functools.wraps(original)
     def patched(request):
-        print("[COURSE TAXONOMY PATCH] Patch started")
+        #print("[COURSE TAXONOMY PATCH] Patch started")
 
         try:
             body = json.loads(request.body or b"{}")
@@ -34,7 +31,7 @@ def apply():
 
         is_new_course = not body.get("source_course_key")
 
-        print("[COURSE TAXONOMY PATCH] Now original")
+        #print("[COURSE TAXONOMY PATCH] Now original")
         response = original(request)
 
         if (
@@ -57,7 +54,7 @@ def apply():
 
     patched._taxonomy_patched = True
     course_views._create_or_rerun_course = patched
-    print("[COURSE TAXONOMY PATCH] Patch applied successfully")
+    #print("[COURSE TAXONOMY PATCH] Patch applied successfully")
 
 
 def _save_taxonomy(course_key, taxonomy):
@@ -80,4 +77,4 @@ def _save_taxonomy(course_key, taxonomy):
 
         course_taxonomy.full_clean()
         course_taxonomy.save()
-        print("[COURSE TAXONOMY SAVE] Saved in database")
+        #print("[COURSE TAXONOMY SAVE] Saved in database")
