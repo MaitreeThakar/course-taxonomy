@@ -16,7 +16,7 @@ def get_taxonomy_search_fields(course_key):
     from course_taxonomy.models import CourseTaxonomy  
     row = CourseTaxonomy.objects.filter(course_id=course_key).values(
         'domain_id', 'category_id', 'sub_category_id',
-    ).first()
+    ).first() #If no records exist, it returns None
 
     if not row:
         return {}
@@ -38,7 +38,7 @@ def update_course_in_search_index(course_key):
     Update only the taxonomy fields of a course's existing search document.
 
     If the course is not in the index yet, do nothing: Studio adds the
-    taxonomy itself when it indexes the course (see patches.py).
+    taxonomy itself when it indexes the course from patches.py.
     """
     from django.conf import settings
     from meilisearch.errors import MeilisearchApiError
@@ -48,11 +48,11 @@ def update_course_in_search_index(course_key):
         get_meilisearch_index_name,
         id2pk,
     )
-
+    #getattr() reads COURSEWARE_INFO_INDEX_NAME from Django settings.
     index_name = get_meilisearch_index_name(
-        getattr(settings, 'COURSEWARE_INFO_INDEX_NAME', 'course_info')
+        getattr(settings, 'COURSEWARE_INFO_INDEX_NAME', 'course_info') #If that setting doesn't exist, it uses 'course_info' as the default.
     )
-    index = get_meilisearch_client().index(index_name)
+    index = get_meilisearch_client().index(index_name) #Now index represents the course search index we want to work with.
     pk = id2pk(str(course_key))
     log.info("[pk]-> %s",pk)
 

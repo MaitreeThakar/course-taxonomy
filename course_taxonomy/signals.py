@@ -16,7 +16,7 @@ log = logging.getLogger(__name__)
 def _update_index(course_key):
     try:
         update_course_in_search_index(course_key)
-    except Exception:  # pylint: disable=broad-except
+    except Exception:  
         # Never break saving taxonomy because search is down.
         log.exception('course_taxonomy: failed to update search index for %s', course_key)
 
