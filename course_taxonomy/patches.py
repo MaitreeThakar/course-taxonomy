@@ -6,8 +6,11 @@ from django.db import transaction
 
 log = logging.getLogger(__name__)
 
-
 def apply():
+    _patch_course_create()
+    _patch_search_index()
+
+def _patch_course_create():    
     from cms.djangoapps.contentstore.views import course as course_views
 
     original = course_views._create_or_rerun_course
@@ -78,3 +81,31 @@ def _save_taxonomy(course_key, taxonomy):
         course_taxonomy.full_clean()
         course_taxonomy.save()
         #print("[COURSE TAXONOMY SAVE] Saved in database")
+
+def _patch_search_index():
+    """
+    Tell Studio's course discovery indexer to also store the course's
+    domain, category and subcategory in the search index.
+    """
+    from cms.djangoapps.contentstore.courseware_index import (  
+        AboutInfo,
+        CourseAboutSearchIndexer,
+    )
+    from course_taxonomy.search import SEARCH_FIELDS  
+
+    fields_to_index = CourseAboutSearchIndexer.ABOUT_INFORMATION_TO_INCLUDE
+    already_added = {info.property_name for info in fields_to_index}
+
+    for field in SEARCH_FIELDS:
+        if field not in already_added:
+            fields_to_index.append(AboutInfo(field, AboutInfo.PROPERTY, _taxonomy_value))
+
+
+def _taxonomy_value(about_info, **kwargs):
+    """
+    Return the value of one taxonomy field for the course being indexed.
+    """
+    from course_taxonomy.search import get_taxonomy_search_fields  
+
+    course = kwargs['course']
+    return get_taxonomy_search_fields(course.id).get(about_info.property_name)

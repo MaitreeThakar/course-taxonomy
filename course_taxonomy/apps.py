@@ -27,10 +27,16 @@ class CourseTaxonomyConfig(AppConfig):
                 'relative_path': 'api.urls',
             },
         },
+        'settings_config': {
+            'lms.djangoapp': {
+                'common': {'relative_path': 'settings.common'},
+            },
+        },
     }
 
     def ready(self):
         from django.conf import settings
+        from . import signals
 
         if settings.ROOT_URLCONF != 'cms.urls':
             return
